@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alquimia Bar — Sistema de Comandas</title>
+
+  <link rel="icon" type="image/png" href="./Alquimia_bar.png" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel (display) + Crimson Text (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            body: ['Crimson Text', 'serif'],
+          },
+          colors: {
+            amber: {
+              glow: '#F59E0B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ── Variáveis de Tema ── */
+    :root {
+      --bg-void:    #0A0804;
+      --bg-deep:    #100E08;
+      --bg-surface: #1A1710;
+      --bg-raised:  #242018;
+      --bg-card:    #2E2818;
+      --amber-dim:  #92400E;
+      --amber-mid:  #B45309;
+      --amber-core: #D97706;
+      --amber-glow: #F59E0B;
+      --amber-hot:  #FCD34D;
+      --text-ash:   #6B7280;
+      --text-stone: #9CA3AF;
+      --text-warm:  #D1D5DB;
+      --text-cream: #F3F4F6;
+      --verde:      #065F46;
+      --verde-glow: #10B981;
+      --rubi:       #7F1D1D;
+      --rubi-glow:  #EF4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg-void);
+      color: var(--text-warm);
+      font-family: 'Crimson Text', serif;
+      font-size: 16px;
+    }
+
+    /* ── Grain Overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    /* ── Scrollbar custom ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--amber-dim); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--amber-core); }
+
+    /* ── Layout principal ── */
+    #app {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    #header {
+      grid-column: 1 / -1;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--amber-dim);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    #header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--amber-glow), transparent);
+      opacity: 0.5;
+    }
+    .logo-text {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: var(--amber-glow);
+      text-shadow: 0 0 20px rgba(245,158,11,0.4);
+    }
+    .logo-sub {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--amber-dim);
+      text-transform: uppercase;
+    }
+
+    /* ── Colunas ── */
+    .col-panel {
+      background: var(--bg-deep);
+      border-right: 1px solid rgba(146,64,14,0.3);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .col-mid {
+      background: var(--bg-void);
+      overflow-y: auto;
+    }
+    .col-right {
+      background: var(--bg-deep);
+      border-left: 1px solid rgba(146,64,14,0.3);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Section Header ── */
+    .sec-header {
+      padding: 16px 16px 10px;
+      border-bottom: 1px solid rgba(146,64,14,0.25);
+      position: sticky;
+      top: 0;
+      background: var(--bg-deep);
+      z-index: 10;
+    }
+    .sec-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--amber-mid);
+      text-transform: uppercase;
+    }
+
+    /* ── Mesa Card ── */
+    .mesa-card {
+      border-radius: 6px;
+      padding: 10px 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .mesa-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      border-radius: 3px 0 0 3px;
+    }
+    .mesa-card.livre {
+      background: var(--bg-surface);
+      border-color: rgba(146,64,14,0.2);
+    }
+    .mesa-card.livre::before { background: var(--verde-glow); }
+    .mesa-card.aberto {
+      background: var(--bg-card);
+      border-color: rgba(217,119,6,0.35);
+    }
+    .mesa-card.aberto::before { background: var(--amber-core); }
+    .mesa-card:hover {
+      border-color: var(--amber-core);
+      transform: translateX(2px);
+      box-shadow: 0 0 12px rgba(217,119,6,0.15);
+    }
+    .mesa-card.ativa {
+      border-color: var(--amber-glow) !important;
+      background: rgba(217,119,6,0.12) !important;
+      box-shadow: 0 0 16px rgba(245,158,11,0.2);
+    }
+    .mesa-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge-livre { background: rgba(16,185,129,0.15); color: var(--verde-glow); }
+    .badge-aberto { background: rgba(217,119,6,0.2); color: var(--amber-glow); }
+
+    /* ── Produto Card no Cardápio ── */
+    .produto-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(146,64,14,0.2);
+      border-radius: 6px;
+      padding: 12px 14px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .produto-card:hover {
+      border-color: var(--amber-core);
+      background: var(--bg-raised);
+      box-shadow: 0 0 10px rgba(217,119,6,0.1);
+    }
+    .produto-card.sem-estoque {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .produto-card.sem-estoque:hover {
+      border-color: rgba(146,64,14,0.2);
+      background: var(--bg-surface);
+      box-shadow: none;
+    }
+
+    /* ── Botões ── */
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber-mid), var(--amber-core));
+      color: #000;
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-transform: uppercase;
+    }
+    .btn-amber:hover {
+      background: linear-gradient(135deg, var(--amber-core), var(--amber-glow));
+      box-shadow: 0 0 14px rgba(245,158,11,0.35);
+      transform: translateY(-1px);
+    }
+    .btn-amber:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(146,64,14,0.5);
+      color: var(--amber-core);
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      border-radius: 4px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-transform: uppercase;
+    }
+    .btn-ghost:hover {
+      border-color: var(--amber-core);
+      background: rgba(217,119,6,0.08);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(127,29,29,0.5);
+      color: var(--rubi-glow);
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      border-radius: 4px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-transform: uppercase;
+    }
+    .btn-danger:hover {
+      border-color: var(--rubi-glow);
+      background: rgba(239,68,68,0.1);
+    }
+
+    /* ── Input ── */
+    .inp {
+      background: var(--bg-void);
+      border: 1px solid rgba(146,64,14,0.4);
+      color: var(--text-cream);
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-family: 'Crimson Text', serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.18s;
+      width: 100%;
+    }
+    .inp:focus { border-color: var(--amber-core); box-shadow: 0 0 8px rgba(217,119,6,0.15); }
+    .inp::placeholder { color: var(--text-ash); }
+
+    /* ── Item da Comanda ── */
+    .item-comanda {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(146,64,14,0.15);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── Área central vazia ── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 12px;
+      opacity: 0.35;
+      user-select: none;
+    }
+    .empty-glyph {
+      font-size: 4rem;
+      line-height: 1;
+    }
+
+    /* ── Modal Gerente ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--amber-dim);
+      border-radius: 8px;
+      padding: 24px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 0 40px rgba(245,158,11,0.15);
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast-item {
+      background: var(--bg-raised);
+      border: 1px solid var(--amber-dim);
+      color: var(--text-cream);
+      font-family: 'Crimson Text', serif;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 5px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      animation: toastIn 0.3s ease;
+      pointer-events: none;
+    }
+    .toast-item.erro { border-color: var(--rubi-glow); color: #FCA5A5; }
+    .toast-item.ok   { border-color: var(--verde-glow); color: #6EE7B7; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── Divisor com ornamento ── */
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      opacity: 0.35;
+    }
+    .divider-ornament::before,
+    .divider-ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--amber-dim);
+    }
+
+    /* ── Animação de entrada nos cards ── */
+    .fade-up {
+      animation: fadeUp 0.3s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════════════ -->
+  <header id="header">
+    <div>
+      <div class="logo-text">Alquimia Bar</div>
+      <div class="logo-sub">Sistema de Comandas</div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div id="status-api" class="flex items-center gap-2 text-xs" style="font-family:'Crimson Text',serif; color:var(--text-ash);">
+        <span id="status-dot" style="width:6px;height:6px;border-radius:50%;background:var(--amber-dim);display:inline-block;"></span>
+        <span id="status-txt">Conectando...</span>
+      </div>
+      <button class="btn-ghost" onclick="abrirGerente()">⚙ Gerente</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════
+       COLUNA 1 — MESAS / COMANDAS
+  ══════════════════════════════════════════════════════════ -->
+  <section class="col-panel">
+    <div class="sec-header">
+      <div class="flex items-center justify-between">
+        <span class="sec-title">Mesas &amp; Comandas</span>
+        <button class="btn-amber" onclick="novaMesa()" style="padding:5px 10px;font-size:0.6rem;">
+          + Nova
+        </button>
+      </div>
+    </div>
+
+    <div id="grid-mesas" class="p-3 flex flex-col gap-2">
+      <!-- Populado via JS -->
+      <div class="empty-state" style="height:200px;">
+        <div class="empty-glyph">🪑</div>
+        <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--text-ash);">
+          CARREGANDO...
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       COLUNA 2 — CARDÁPIO (área central)
+  ══════════════════════════════════════════════════════════ -->
+  <section class="col-mid p-4">
+
+    <!-- Estado inicial: nenhuma mesa selecionada -->
+    <div id="tela-selecione" class="empty-state" style="height:100%;">
+      <img src="Alquimia_bar.png" alt="Logo Alquimia" class="w-16 h-16 rounded-full object-cover border-2 border-amber-600 shadow-lg">
+      <div style="font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.25em;color:var(--text-ash);">
+        SELECIONE UMA MESA
+      </div>
+      <div style="color:var(--text-ash);font-size:0.85rem;max-width:220px;text-align:center;line-height:1.4;">
+        Escolha uma mesa na coluna esquerda para ver o cardápio e lançar pedidos.
+      </div>
+    </div>
+
+    <!-- Cardápio ativo (oculto até selecionar mesa) -->
+    <div id="tela-cardapio" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;color:var(--amber-mid);">
+            CARDÁPIO — LANÇAR ITEM
+          </div>
+          <div id="mesa-titulo" style="font-family:'Cinzel',serif;font-size:1.1rem;color:var(--text-cream);">
+            Mesa —
+          </div>
+        </div>
+        <div id="mesa-cliente-tag" style="font-size:0.85rem;color:var(--text-stone);font-style:italic;"></div>
+      </div>
+
+      <!-- Barra de pesquisa de produto -->
+      <div class="mb-4">
+        <input class="inp" id="busca-produto" placeholder="🔍  Filtrar produto..." oninput="filtrarProdutos()" />
+      </div>
+
+      <!-- Grade de produtos -->
+      <div id="grid-produtos" class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));">
+        <!-- Populado via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       COLUNA 3 — COMANDA ATIVA
+  ══════════════════════════════════════════════════════════ -->
+  <section class="col-right">
+    <div class="sec-header">
+      <span class="sec-title">Comanda Ativa</span>
+    </div>
+
+    <div id="tela-comanda-vazia" class="empty-state p-6" style="flex:1;">
+      <div class="empty-glyph">📋</div>
+      <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--text-ash);">
+        SEM MESA SELECIONADA
+      </div>
+    </div>
+
+    <div id="tela-comanda" class="hidden flex flex-col" style="flex:1;">
+      <!-- Dados da mesa -->
+      <div class="p-4 border-b" style="border-color:rgba(146,64,14,0.2);">
+        <div id="comanda-mesa-nome" style="font-family:'Cinzel',serif;font-size:1rem;color:var(--amber-glow);"></div>
+        <div id="comanda-cliente-nome" style="font-size:0.85rem;color:var(--text-stone);font-style:italic;margin-top:2px;"></div>
+      </div>
+
+      <!-- Lista de itens -->
+      <div id="lista-itens" class="flex-1 overflow-y-auto px-4 py-2">
+        <!-- Itens populados via JS -->
+      </div>
+
+      <!-- Divisor ornamental -->
+      <div class="divider-ornament"><span style="font-size:0.6rem;color:var(--amber-dim);">✦</span></div>
+
+      <!-- Total -->
+      <div class="px-4 pb-3 flex justify-between items-center">
+        <span style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--amber-mid);">TOTAL</span>
+        <span id="comanda-total" style="font-family:'Cinzel',serif;font-size:1.4rem;color:var(--amber-glow);text-shadow:0 0 12px rgba(245,158,11,0.3);">
+          R$ 0,00
+        </span>
+      </div>
+
+      <!-- Ações -->
+      <div class="p-4 border-t flex gap-2" style="border-color:rgba(146,64,14,0.2);">
+        <button class="btn-danger flex-1" onclick="fecharPedido()">Fechar Mesa</button>
+        <button class="btn-ghost flex-1" onclick="recarregarComanda()">↻ Atualizar</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — GERENTE
+══════════════════════════════════════════════════════════ -->
+<div id="modal-gerente" class="modal-overlay hidden" onclick="fecharModalSeFora(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.3em;color:var(--amber-mid);">ÁREA RESTRITA</div>
+        <div style="font-family:'Cinzel',serif;font-size:1.1rem;color:var(--text-cream);">Gestão de Cardápio</div>
+      </div>
+      <button onclick="fecharGerente()" style="background:none;border:none;color:var(--text-ash);font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+
+    <!-- Formulário: Novo Produto -->
+    <div style="background:var(--bg-raised);border:1px solid rgba(146,64,14,0.25);border-radius:6px;padding:16px;margin-bottom:16px;">
+      <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--amber-mid);margin-bottom:12px;">
+        + NOVO PRODUTO
+      </div>
+      <div class="grid gap-3" style="grid-template-columns:1fr 1fr;">
+        <div>
+          <label style="font-size:0.75rem;color:var(--text-stone);display:block;margin-bottom:4px;">Nome</label>
+          <input class="inp" id="g-nome" placeholder="Ex: Negroni" />
+        </div>
+        <div>
+          <label style="font-size:0.75rem;color:var(--text-stone);display:block;margin-bottom:4px;">Preço (R$)</label>
+          <input class="inp" id="g-preco" type="number" step="0.01" placeholder="0.00" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="font-size:0.75rem;color:var(--text-stone);display:block;margin-bottom:4px;">Estoque Inicial</label>
+          <input class="inp" id="g-estoque" type="number" placeholder="0" />
+        </div>
+      </div>
+      <button class="btn-amber mt-3 w-full" onclick="criarProduto()">Adicionar ao Cardápio</button>
+    </div>
+
+    <!-- Lista de produtos gerenciáveis -->
+    <div>
+      <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--amber-mid);margin-bottom:10px;">
+        ITENS DO CARDÁPIO
+      </div>
+      <div id="lista-gerente" class="flex flex-col gap-2">
+        <!-- Populado via JS -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT — LÓGICA DA APLICAÇÃO
+══════════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────────────────────
+// CONFIGURAÇÃO
+// ─────────────────────────────────────────────────────────────
+const API = 'http://localhost:8000';
+
+// Estado global da aplicação
+const state = {
+  localSelecionado:  null,   // objeto do local ativo
+  pedidoAtivo:       null,   // objeto do pedido ativo
+  produtos:          [],     // lista do cardápio
+};
+
+// ─────────────────────────────────────────────────────────────
+// UTILITÁRIOS
+// ─────────────────────────────────────────────────────────────
+function formatBRL(valor) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor || 0);
+}
+
+function toast(msg, tipo = 'ok') {
+  const container = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-item ${tipo}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ─────────────────────────────────────────────────────────────
+// VERIFICAÇÃO DE API
+// ─────────────────────────────────────────────────────────────
+async function verificarAPI() {
+  try {
+    const r = await fetch(`${API}/api/locais`);
+    if (r.ok) {
+      document.getElementById('status-dot').style.background = 'var(--verde-glow)';
+      document.getElementById('status-txt').textContent = 'API Conectada';
+    }
+  } catch {
+    document.getElementById('status-dot').style.background = 'var(--rubi-glow)';
+    document.getElementById('status-txt').textContent = 'API Offline';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// COLUNA 1 — MESAS / COMANDAS
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Carrega e renderiza o grid de mesas.
+ *
+ * ✅ CORREÇÃO DE CASE-SENSITIVITY:
+ * O parâmetro do forEach usa 'local' (l minúsculo) de forma consistente
+ * em todo o corpo da função. Usar 'Local' maiúsculo quebraria o acesso
+ * a local.id, local.status, etc., retornando 'undefined' silenciosamente.
+ */
+async function carregarLocais() {
+  try {
+    const r = await fetch(`${API}/api/locais`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+
+    const locais = await r.json();
+    const grid   = document.getElementById('grid-mesas');
+    grid.innerHTML = '';
+
+    if (locais.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="height:200px;">
+          <div class="empty-glyph">🪑</div>
+          <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--text-ash);">
+            NENHUMA MESA
+          </div>
+        </div>`;
+      return;
+    }
+
+    // ← 'local' em minúsculo consistente em todo o escopo do loop
+    locais.forEach((local, idx) => {
+      const statusClass = local.status === 'ABERTO' ? 'aberto' : 'livre';
+      const isAtiva     = state.localSelecionado && state.localSelecionado.id === local.id;
+
+      const card = document.createElement('div');
+      card.className  = `mesa-card ${statusClass} fade-up ${isAtiva ? 'ativa' : ''}`;
+      card.style.animationDelay = `${idx * 0.04}s`;
+      card.dataset.id = local.id;   // ✅ local.id — minúsculo correto
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span style="font-family:'Cinzel',serif;font-size:0.85rem;color:var(--text-cream);font-weight:600;">
+            ${local.identificacao}
+          </span>
+          <span class="mesa-badge ${local.status === 'ABERTO' ? 'badge-aberto' : 'badge-livre'}">
+            ${local.status}
+          </span>
+        </div>
+        ${local.nome_cliente
+          ? `<div style="font-size:0.8rem;color:var(--text-stone);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${local.nome_cliente}</div>`
+          : `<div style="font-size:0.75rem;color:var(--text-ash);">&mdash;</div>`
+        }`;
+
+      // Clique na mesa: seleciona e carrega comanda
+      card.addEventListener('click', () => selecionarLocal(local));  // ✅ local — correto
+      grid.appendChild(card);
+    });
+
+  } catch (e) {
+    toast(`Erro ao carregar mesas: ${e.message}`, 'erro');
+  }
+}
+
+async function novaMesa() {
+  const identificacao = prompt('Identificação da mesa (ex: "Mesa 4" ou "Comanda 12"):');
+  if (!identificacao || !identificacao.trim()) return;
+
+  const nome_cliente = prompt('Nome do cliente (opcional — pressione Enter para pular):') || '';
+
+  try {
+    const r = await fetch(`${API}/api/locais`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        identificacao: identificacao.trim(),
+        nome_cliente:  nome_cliente.trim()
+      })
+    });
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+
+    toast(`Mesa "${identificacao}" aberta com sucesso.`, 'ok');
+    await carregarLocais();
+
+  } catch (e) {
+    toast(`Erro ao criar mesa: ${e.message}`, 'erro');
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// SELEÇÃO DE MESA + CARREGAMENTO DA COMANDA
+// ─────────────────────────────────────────────────────────────
+async function selecionarLocal(local) {
+  state.localSelecionado = local;
+
+  // Atualiza destaque no grid
+  document.querySelectorAll('.mesa-card').forEach(c => c.classList.remove('ativa'));
+  const card = document.querySelector(`.mesa-card[data-id="${local.id}"]`);
+  if (card) card.classList.add('ativa');
+
+  // Exibe área central e comanda
+  document.getElementById('tela-selecione').classList.add('hidden');
+  document.getElementById('tela-cardapio').classList.remove('hidden');
+  document.getElementById('tela-comanda-vazia').classList.add('hidden');
+  document.getElementById('tela-comanda').classList.remove('hidden');
+
+  // Atualiza cabeçalho da coluna central
+  document.getElementById('mesa-titulo').textContent    = local.identificacao;
+  document.getElementById('mesa-cliente-tag').textContent = local.nome_cliente
+    ? `👤 ${local.nome_cliente}` : '';
+
+  // Atualiza cabeçalho da comanda
+  document.getElementById('comanda-mesa-nome').textContent   = local.identificacao;
+  document.getElementById('comanda-cliente-nome').textContent = local.nome_cliente
+    ? `👤 ${local.nome_cliente}` : 'Sem identificação de cliente';
+
+  await Promise.all([carregarPedidoAtivo(local.id), carregarProdutos()]);
+}
+
+// ─────────────────────────────────────────────────────────────
+// PEDIDO ATIVO — COMANDA
+// ─────────────────────────────────────────────────────────────
+async function carregarPedidoAtivo(local_id) {
+  try {
+    const r = await fetch(`${API}/api/pedidos/ativo/${local_id}`);
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+
+    const pedido = await r.json();
+    state.pedidoAtivo = pedido;
+
+    renderizarItens(pedido.itens || []);
+    document.getElementById('comanda-total').textContent = formatBRL(pedido.total);
+
+  } catch (e) {
+    toast(`Erro ao carregar comanda: ${e.message}`, 'erro');
+  }
+}
+
+function renderizarItens(itens) {
+  const lista = document.getElementById('lista-itens');
+  lista.innerHTML = '';
+
+  if (itens.length === 0) {
+    lista.innerHTML = `
+      <div style="text-align:center;padding:24px 0;color:var(--text-ash);font-style:italic;font-size:0.85rem;">
+        Nenhum item lançado ainda.
+      </div>`;
+    return;
+  }
+
+  itens.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'item-comanda';
+    el.innerHTML = `
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.9rem;color:var(--text-cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          ${item.produto_nome}
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-ash);">
+          ${item.quantidade}× ${formatBRL(item.preco_unitario)}
+        </div>
+      </div>
+      <div style="font-family:'Cinzel',serif;font-size:0.85rem;color:var(--amber-glow);white-space:nowrap;">
+        ${formatBRL(item.subtotal)}
+      </div>`;
+    lista.appendChild(el);
+  });
+}
+
+async function recarregarComanda() {
+  if (!state.localSelecionado) return;
+  await carregarPedidoAtivo(state.localSelecionado.id);
+  toast('Comanda atualizada.', 'ok');
+}
+
+// ─────────────────────────────────────────────────────────────
+// COLUNA 2 — CARDÁPIO
+// ─────────────────────────────────────────────────────────────
+async function carregarProdutos() {
+  try {
+    const r = await fetch(`${API}/produtos`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    state.produtos = await r.json();
+    renderizarProdutos(state.produtos);
+  } catch (e) {
+    toast(`Erro ao carregar cardápio: ${e.message}`, 'erro');
+  }
+}
+
+function renderizarProdutos(lista) {
+  const grid = document.getElementById('grid-produtos');
+  grid.innerHTML = '';
+
+  if (lista.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-ash);font-size:0.85rem;font-style:italic;">
+        Cardápio vazio. Adicione produtos na área do Gerente.
+      </div>`;
+    return;
+  }
+
+  lista.forEach((produto, idx) => {
+    const semEstoque = produto.estoque_atual <= 0;
+    const card = document.createElement('div');
+    card.className = `produto-card fade-up ${semEstoque ? 'sem-estoque' : ''}`;
+    card.style.animationDelay = `${idx * 0.03}s`;
+
+    card.innerHTML = `
+      <div style="font-family:'Cinzel',serif;font-size:0.75rem;color:var(--text-cream);margin-bottom:4px;line-height:1.3;">
+        ${produto.nome}
+      </div>
+      <div style="font-size:1rem;color:var(--amber-glow);font-weight:600;">
+        ${formatBRL(produto.preco)}
+      </div>
+      <div style="font-size:0.72rem;margin-top:6px;color:${semEstoque ? 'var(--rubi-glow)' : 'var(--text-ash)'};">
+        ${semEstoque ? '✗ Sem estoque' : `Estoque: ${produto.estoque_atual}`}
+      </div>`;
+
+    if (!semEstoque) {
+      card.addEventListener('click', () => lancarItem(produto));
+    }
+    grid.appendChild(card);
+  });
+}
+
+function filtrarProdutos() {
+  const termo = document.getElementById('busca-produto').value.toLowerCase().trim();
+  const filtrados = estado => estado.filter(p => p.nome.toLowerCase().includes(termo));
+  renderizarProdutos(filtrados(state.produtos));
+}
+
+async function lancarItem(produto) {
+  if (!state.pedidoAtivo) {
+    toast('Nenhum pedido ativo. Selecione uma mesa.', 'erro');
+    return;
+  }
+
+  const qtdStr = prompt(`Quantidade de "${produto.nome}":`, '1');
+  if (qtdStr === null) return;
+  const quantidade = parseInt(qtdStr, 10);
+
+  if (isNaN(quantidade) || quantidade <= 0) {
+    toast('Quantidade inválida.', 'erro');
+    return;
+  }
+
+  try {
+    const r = await fetch(`${API}/api/pedidos/adicionar`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        pedido_id:  state.pedidoAtivo.id,
+        produto_id: produto.id,
+        quantidade
+      })
+    });
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+
+    toast(`${quantidade}× ${produto.nome} lançado!`, 'ok');
+    await Promise.all([
+      carregarPedidoAtivo(state.localSelecionado.id),
+      carregarProdutos()
+    ]);
+
+  } catch (e) {
+    toast(`Erro ao lançar item: ${e.message}`, 'erro');
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// FECHAR PEDIDO
+// ─────────────────────────────────────────────────────────────
+async function fecharPedido() {
+  if (!state.pedidoAtivo) return;
+
+  const total = formatBRL(state.pedidoAtivo.total);
+  const conf  = confirm(`Fechar pedido?\nTotal: ${total}\n\nA mesa será liberada.`);
+  if (!conf) return;
+
+  try {
+    const r = await fetch(`${API}/api/pedidos/fechar/${state.pedidoAtivo.id}`, {
+      method: 'POST'
+    });
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+
+    toast(`Pedido fechado. Total: ${total}`, 'ok');
+
+    // Reseta estado
+    state.localSelecionado = null;
+    state.pedidoAtivo      = null;
+
+    // Volta para estado inicial da UI
+    document.getElementById('tela-selecione').classList.remove('hidden');
+    document.getElementById('tela-cardapio').classList.add('hidden');
+    document.getElementById('tela-comanda-vazia').classList.remove('hidden');
+    document.getElementById('tela-comanda').classList.add('hidden');
+
+    await carregarLocais();
+
+  } catch (e) {
+    toast(`Erro ao fechar pedido: ${e.message}`, 'erro');
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// MODAL — GERENTE
+// ─────────────────────────────────────────────────────────────
+async function abrirGerente() {
+  document.getElementById('modal-gerente').classList.remove('hidden');
+  await carregarListaGerente();
+}
+
+function fecharGerente() {
+  document.getElementById('modal-gerente').classList.add('hidden');
+}
+
+function fecharModalSeFora(event) {
+  if (event.target === document.getElementById('modal-gerente')) {
+    fecharGerente();
+  }
+}
+
+async function carregarListaGerente() {
+  try {
+    const r = await fetch(`${API}/produtos`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const produtos = await r.json();
+    renderizarListaGerente(produtos);
+  } catch (e) {
+    toast(`Erro ao carregar produtos: ${e.message}`, 'erro');
+  }
+}
+
+function renderizarListaGerente(lista) {
+  const container = document.getElementById('lista-gerente');
+  container.innerHTML = '';
+
+  if (lista.length === 0) {
+    container.innerHTML = `<div style="color:var(--text-ash);font-size:0.85rem;font-style:italic;padding:8px 0;">
+      Nenhum produto cadastrado.</div>`;
+    return;
+  }
+
+  lista.forEach(produto => {
+    const el = document.createElement('div');
+    el.style.cssText = `
+      background:var(--bg-void);
+      border:1px solid rgba(146,64,14,0.2);
+      border-radius:5px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    `;
+    el.innerHTML = `
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.9rem;color:var(--text-cream);">${produto.nome}</div>
+        <div style="font-size:0.75rem;color:var(--text-ash);">
+          ${formatBRL(produto.preco)} &nbsp;·&nbsp; Estoque: ${produto.estoque_atual}
+        </div>
+      </div>
+      <input
+        type="number"
+        value="${produto.estoque_atual}"
+        min="0"
+        id="est-${produto.id}"
+        style="width:64px;background:var(--bg-surface);border:1px solid rgba(146,64,14,0.3);
+               color:var(--text-cream);border-radius:4px;padding:4px 6px;font-size:0.85rem;outline:none;"
+      />
+      <button class="btn-ghost" onclick="salvarEstoque(${produto.id})"
+        style="padding:4px 8px;font-size:0.6rem;">✓</button>
+      <button class="btn-danger" onclick="deletarProduto(${produto.id}, '${produto.nome.replace(/'/g, "\\'")}')"
+        style="padding:4px 8px;font-size:0.6rem;">✕</button>`;
+    container.appendChild(el);
+  });
+}
+
+/**
+ * Cria novo produto.
+ * ✅ MAPEAMENTO EXPLÍCITO: envia campo 'estoque' (front) que o backend mapeia
+ * para 'estoque_atual' na coluna do banco.
+ */
+async function criarProduto() {
+  const nome    = document.getElementById('g-nome').value.trim();
+  const preco   = parseFloat(document.getElementById('g-preco').value);
+  const estoque = parseInt(document.getElementById('g-estoque').value, 10);
+
+  if (!nome)            return toast('Informe o nome do produto.', 'erro');
+  if (isNaN(preco))     return toast('Informe o preço.', 'erro');
+  if (isNaN(estoque))   return toast('Informe o estoque inicial.', 'erro');
+
+  try {
+    const r = await fetch(`${API}/produtos`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // 'estoque' é o campo esperado pelo backend (mapeado para estoque_atual)
+      body:    JSON.stringify({ nome, preco, estoque })
+    });
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+
+    toast(`Produto "${nome}" adicionado!`, 'ok');
+    document.getElementById('g-nome').value    = '';
+    document.getElementById('g-preco').value   = '';
+    document.getElementById('g-estoque').value = '';
+
+    await carregarListaGerente();
+
+  } catch (e) {
+    toast(`Erro ao criar produto: ${e.message}`, 'erro');
+  }
+}
+
+async function salvarEstoque(produto_id) {
+  const val = parseInt(document.getElementById(`est-${produto_id}`).value, 10);
+  if (isNaN(val) || val < 0) return toast('Estoque inválido.', 'erro');
+
+  try {
+    const r = await fetch(`${API}/produtos/${produto_id}/estoque`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ estoque_atual: val })
+    });
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+    toast('Estoque atualizado.', 'ok');
+
+  } catch (e) {
+    toast(`Erro ao atualizar estoque: ${e.message}`, 'erro');
+  }
+}
+
+async function deletarProduto(produto_id, nome) {
+  if (!confirm(`Remover "${nome}" do cardápio?`)) return;
+
+  try {
+    const r = await fetch(`${API}/produtos/${produto_id}`, { method: 'DELETE' });
+    if (!r.ok) throw new Error((await r.json()).detail || `HTTP ${r.status}`);
+
+    toast(`"${nome}" removido.`, 'ok');
+    await carregarListaGerente();
+
+  } catch (e) {
+    toast(`Erro ao remover: ${e.message}`, 'erro');
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// INICIALIZAÇÃO
+// ─────────────────────────────────────────────────────────────
+(async function init() {
+  await verificarAPI();
+  await carregarLocais();
+
+  // Auto-refresh das mesas a cada 30 segundos
+  setInterval(async () => {
+    await carregarLocais();
+    // Se há pedido ativo, atualiza a comanda também
+    if (state.localSelecionado && state.pedidoAtivo) {
+      await carregarPedidoAtivo(state.localSelecionado.id);
+    }
+  }, 30_000);
+})();
+</script>
+</body>
+</html>
