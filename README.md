@@ -7,7 +7,7 @@ Um sistema de ponto de venda (PDV) e gestão de comandas ágil, desenvolvido com
 * **Gestão Inteligente de Mesas:** Abertura, monitoramento e fechamento de comandas em tempo real. O painel se mantém limpo ocultando automaticamente as mesas livres.
 * **Lançamento Ágil de Pedidos:** Interface fluida onde cliques no cardápio disparam lançamentos diretos na mesa ativa.
 * **Extrato Dinâmico:** Acompanhamento instantâneo dos itens consumidos, subtotais e valor total da comanda.
-* **Área do Gerente (Protegida):** Módulo administrativo protegido por senha com validação no servidor (API) para cadastro de novos produtos, ajuste de preços e controle de estoque.
+* **Área do Gerente (Protegida):** Módulo administrativo para cadastro de novos produtos, ajuste de preços e controle de estoque.
 * **Banco de Dados Seguro:** Tratamento de exceções robusto com *rollbacks* automáticos para prevenir dados corrompidos.
 
 ## 🛠️ Tecnologias Utilizadas
